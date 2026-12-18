@@ -46,6 +46,7 @@ class SettingsThemeTest {
     fun authorizationErrorFollowsNightModeFromDarkLaunch() {
         night.value = true
         showSettings()
+        scrollToText("翻译服务")
         compose.onNodeWithText("翻译服务").performClick()
         checkModes { colors ->
             checkText("选择翻译方式", colors.onSurface)
@@ -56,8 +57,10 @@ class SettingsThemeTest {
     @Test
     fun selectedAppFollowsNightMode() {
         showSettings()
+        scrollToText("应用排除")
         compose.onNodeWithText("应用排除").performClick()
         checkModes { colors ->
+            scrollToText("Example")
             compose.onNodeWithText("Example").assertIsOn()
             checkText("Example", colors.onSurface)
             checkText("example.app", colors.onSurfaceVariant)
@@ -98,8 +101,12 @@ class SettingsThemeTest {
         }
     }
 
-    private fun checkText(text: String, expected: Color, background: Color? = null) {
+    private fun scrollToText(text: String) {
         compose.onNode(hasScrollToNodeAction()).performScrollToNode(hasText(text))
+    }
+
+    private fun checkText(text: String, expected: Color, background: Color? = null) {
+        scrollToText(text)
         val results = mutableListOf<TextLayoutResult>()
         val node = compose.onNodeWithText(text, useUnmergedTree = true)
         node.performSemanticsAction(SemanticsActions.GetTextLayoutResult) { it(results) }
