@@ -1,6 +1,8 @@
 name: Android Test
 
 on:
+  push:
+    branches: [main]
   pull_request:
     branches: [ "main" ]
     paths:
@@ -17,6 +19,8 @@ on:
       - 'gradle/wrapper/**'
       - 'settings.gradle.kts'
       - '.github/workflows/test.yml'
+      - '.github/workflows/build.yml'
+      - '.github/workflows/release.yml'
 
 jobs:
   e2e-orchestration:
@@ -45,6 +49,22 @@ jobs:
 
       - name: Set up Gradle
         uses: gradle/actions/setup-gradle@v6
+        with:
+          cache-read-only: ${{ github.event_name != 'push' || github.ref != 'refs/heads/main' }}
 
       - name: Run tests
         run: ./gradlew detekt :shared:jvmTest :shared:testAndroidHostTest :androidApp:assembleDebug :androidApp:assembleAlpha :androidApp:assembleDebugAndroidTest :androidTestFixture:assembleDebug --no-daemon
+
+  package:
+    needs: [e2e-orchestration, test]
+    if: github.event_name == 'push'
+    uses: ./.github/workflows/build.yml
+    permissions:
+      contents: read
+    with:
+      use-cache: true
+    secrets:
+      ALIAS: ${{ secrets.ALIAS }}
+      KEY_PASSWORD: ${{ secrets.KEY_PASSWORD }}
+      SIGNING_KEY: ${{ secrets.SIGNING_KEY }}
+      STORE_PASSWORD: ${{ secrets.STORE_PASSWORD }}
