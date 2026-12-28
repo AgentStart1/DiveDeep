@@ -1,17 +1,11 @@
 name: iOS Test
 
 on:
-  workflow_dispatch:
+  push:
+    branches: [main]
   pull_request:
-    branches: [ "main" ]
-    paths:
-      - 'shared/**'
-      - '**/*.gradle.kts'
-      - 'gradle/**'
-      - 'gradle.properties'
-      - 'gradlew'
-      - 'settings.gradle.kts'
-      - '.github/workflows/ios-test.yml'
+    branches: [main]
+  workflow_dispatch:
 
 permissions:
   contents: read
